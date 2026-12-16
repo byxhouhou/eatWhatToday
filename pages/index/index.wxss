@@ -1,0 +1,162 @@
+.page-scroll {
+  height: 100vh;
+  background: #fff8e8;
+}
+
+.page {
+  padding: 0 32rpx calc(174rpx + env(safe-area-inset-bottom));
+  color: #32251d;
+}
+
+.hero {
+  position: relative;
+  padding: 32rpx 0 44rpx 6rpx;
+}
+
+.mascot {
+  position: absolute;
+  right: 10rpx;
+  top: 0;
+  width: 194rpx;
+  height: 184rpx;
+}
+
+.title {
+  display: inline-block;
+  position: relative;
+  font-size: 60rpx;
+  font-weight: 900;
+  line-height: 1.2;
+  z-index: 0;
+}
+
+.title::before {
+  content: "";
+  position: absolute;
+  bottom: 2rpx;
+  left: 0;
+  right: 12rpx;
+  height: 18rpx;
+  background: #ffce54;
+  transform: rotate(-2deg);
+  z-index: -1;
+}
+
+.subtitle {
+  display: block;
+  margin-top: 14rpx;
+  color: #896947;
+  font-size: 27rpx;
+  line-height: 1.5;
+}
+
+.panel {
+  overflow: hidden;
+  background: #fff;
+  border: 2rpx solid #efdbb7;
+  border-radius: 16rpx;
+}
+
+.field + .field, .option, .secondary {
+  border-top: 2rpx solid #f2e9db;
+}
+
+.label, .option {
+  display: flex;
+  align-items: center;
+  padding: 0 30rpx;
+  text-align: left;
+}
+
+.label {
+  min-height: 94rpx;
+  font-size: 33rpx;
+  font-weight: 800;
+}
+
+.number {
+  margin-right: 16rpx;
+  color: #d07008;
+  font-size: 30rpx;
+  font-weight: 800;
+}
+
+.option {
+  min-height: 86rpx;
+  box-sizing: border-box;
+  padding-top: 16rpx;
+  padding-bottom: 16rpx;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+  font-size: 29rpx;
+  line-height: 1.45;
+}
+
+.radio {
+  width: 34rpx;
+  height: 34rpx;
+  border-radius: 50%;
+  border: 3rpx solid #dedad1;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  margin-left: 12rpx;
+}
+
+.option.selected {
+  background: #fff0c3;
+  font-weight: 700;
+}
+
+.selected .radio {
+  background: #ffa619;
+  border-color: #ffa619;
+}
+
+.selected .radio::after {
+  content: "";
+  display: block;
+  width: 7rpx;
+  height: 14rpx;
+  border: solid white;
+  border-width: 0 4rpx 4rpx 0;
+  margin: 3rpx auto;
+  transform: rotate(45deg);
+}
+
+.bottom-bar {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  right: 0;
+  padding: 20rpx 32rpx calc(34rpx + env(safe-area-inset-bottom));
+  background: #fffaf0;
+  border-top: 2rpx solid #f1e3ca;
+}
+
+.primary, .secondary {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 96rpx;
+  padding: 0;
+  line-height: 1;
+  font-size: 33rpx;
+  font-weight: 800;
+  color: #33200d;
+  background: #ffbf34;
+  border-radius: 16rpx;
+  box-shadow: 0 5rpx 0 #ea931a;
+}
+
+.secondary {
+  color: #945619;
+  background: white;
+  font-size: 28rpx;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.primary::after, .secondary::after {
+  border: none;
+}

@@ -1,0 +1,36 @@
+<scroll-view class="page-scroll" scroll-y="true">
+  <view class="page">
+    <view wx:if="{{!revealed}}" class="draw-card">
+      <view class="card-face">
+        <image class="draw-image" src="/assets/bowl.png" mode="aspectFit"></image>
+        <text class="draw-title">抽卡中</text>
+        <text class="draw-subtitle">{{rollingText}}</text>
+      </view>
+    </view>
+
+    <block wx:else>
+      <view class="result-card">
+        <text class="eyebrow">今日推荐</text>
+        <text class="title">{{copy.title}}</text>
+        <text class="taste">口味：{{mainFood.taste}}</text>
+
+        <view class="tag-list">
+          <text wx:for="{{copy.flavorTags}}" wx:key="*this" class="tag">{{item}}</text>
+        </view>
+
+        <text class="reason">{{copy.reason}}</text>
+        <text class="copy">{{copy.copy}}</text>
+      </view>
+
+      <view class="backup-card">
+        <text class="section-title">备选菜单</text>
+        <view wx:for="{{alternatives}}" wx:key="name" class="backup-item">
+          <text class="backup-name">{{index + 1}}. {{item.name}}</text>
+          <text class="backup-taste">{{item.kind == 'activity' ? '给自己的小奖励' : item.taste}}</text>
+        </view>
+      </view>
+
+      <button class="primary" bindtap="goBack">再测一次</button>
+    </block>
+  </view>
+</scroll-view>

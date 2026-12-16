@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN" data-host="local">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>今天吃啥？ | 内容工作台</title>
+  <link rel="icon" href="./assets/bowl.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./lucide.js" defer></script>
+  <script src="./algorithm.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="top"><div class="wrap bar">
+    <div class="brand"><img src="./assets/bowl.png" alt="">今天吃啥？<span>内容工作台</span></div>
+    <div class="actions">
+      <span id="status" role="status">正在连接</span>
+      <button id="excel" title="打开本地 Excel 工作簿"><i data-lucide="sheet"></i>打开 Excel</button>
+      <button id="sync" class="accent" title="立即从 Excel 同步数据"><i data-lucide="refresh-cw"></i>同步数据</button>
+      <a class="online" id="feedback" href="https://github.com/byxhouhou/eatWhatToday/issues" target="_blank" rel="noopener noreferrer" title="在 GitHub 反馈问题"><i data-lucide="message-square"></i>反馈</a>
+      <a class="online" id="download" href="./menu.xlsx" download="小程序内容.xlsx" title="下载此版本的 Excel"><i data-lucide="sheet"></i>下载 Excel</a>
+      <button id="share" class="accent online" title="复制包含本次选项的分享链接" disabled><i data-lucide="share-2"></i>分享测试</button>
+    </div>
+  </div></header>
+  <div class="wrap">
+    <div id="error" role="alert" hidden></div>
+    <nav class="mobile"><button class="active" data-panel="preview">小程序预览</button><button data-panel="library">内容管理</button></nav>
+    <main data-panel="preview">
+      <section class="preview" aria-label="小程序预览">
+        <div class="section-head">
+          <h2><i data-lucide="smartphone"></i>小程序预览</h2>
+          <div class="tools">
+            <button class="icon" id="reset" aria-label="重置预览" title="重置预览"><i data-lucide="rotate-ccw"></i></button>
+            <button class="icon" id="expand" aria-label="放大预览" title="放大预览"><i data-lucide="maximize"></i></button>
+          </div>
+        </div>
+        <div class="phone">
+          <div class="screen">
+            <div class="system"><span id="clock">9:41</span><div class="signal"><i data-lucide="signal"></i><i data-lucide="wifi"></i><span class="battery"></span></div></div>
+            <div class="nav">
+              <button class="icon" id="back" title="返回" aria-label="返回" hidden><i data-lucide="chevron-left"></i></button>
+              <span id="page-title">今天吃啥？</span>
+              <div class="capsule" aria-hidden="true"><i data-lucide="ellipsis"></i><b></b></div>
+            </div>
+            <iframe id="screen" title="今天吃啥？小程序"></iframe>
+            <div class="homebar"></div>
+          </div>
+        </div>
+      </section>
+      <section class="library" aria-label="内容管理">
+        <nav class="section-head tabs" aria-label="数据库">
+          <button data-tab="foods" class="active"><i data-lucide="database"></i>食物库<span></span></button>
+          <button data-tab="options"><i data-lucide="list-checks"></i>选项映射<span></span></button>
+          <button data-tab="rules"><i data-lucide="tags"></i>标签规则<span></span></button>
+          <button data-tab="algorithm"><i data-lucide="calculator"></i>推荐算法</button>
+        </nav>
+        <section id="algorithm" aria-label="推荐算法" hidden></section>
+        <div class="data">
+          <div class="filters">
+            <label class="search"><i data-lucide="search"></i><input type="search" id="search" aria-label="搜索"></label>
+            <div id="selectors"></div>
+          </div>
+          <div class="table-box">
+            <table><thead></thead><tbody></tbody></table>
+            <div id="empty" hidden><i data-lucide="search-x"></i>没有匹配的记录<button id="clear">清除筛选</button></div>
+          </div>
+          <footer><span id="total"></span><nav id="pager" aria-label="分页"></nav></footer>
+        </div>
+      </section>
+    </main>
+  </div>
+  <dialog id="detail">
+    <div class="dialog-head"><h2 id="detail-title"></h2><button class="icon" aria-label="关闭" title="关闭" id="close"><i data-lucide="x"></i></button></div>
+    <div id="body"></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<scroll-view class="page-scroll" scroll-y="true" show-scrollbar="{{false}}" enhanced="{{true}}">
+  <view class="page">
+    <view class="hero">
+      <text class="title">今天吃啥？</text>
+      <text class="subtitle">今天也要好好吃饭呀！</text>
+      <image class="mascot" src="/assets/bowl.png" mode="aspectFit"></image>
+    </view>
+
+    <view class="panel">
+      <view wx:for="{{optionGroups}}" wx:key="key" class="field">
+        <view class="label"><text class="number">0{{index + 1}}</text>{{item.title}}</view>
+        <view class="option-list">
+          <view
+            wx:for="{{item.options}}"
+            wx:for-item="option"
+            wx:key="*this"
+            class="option {{selections[item.key] == option ? 'selected' : ''}}"
+            data-key="{{item.key}}"
+            data-value="{{option}}"
+            bindtap="onOptionTap"
+          >
+            <text>{{option}}</text>
+            <view class="radio"></view>
+          </view>
+        </view>
+      </view>
+
+      <button class="secondary" bindtap="goTest">进入测试页</button>
+    </view>
+  </view>
+</scroll-view>
+<view class="bottom-bar"><button class="primary" bindtap="goResult">看看今天吃啥</button></view>

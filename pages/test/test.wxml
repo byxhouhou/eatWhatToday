@@ -1,0 +1,31 @@
+<scroll-view class="page-scroll" scroll-y="true">
+  <view class="page">
+    <view class="hero">
+      <text class="title">测试推荐</text>
+      <text class="subtitle">标准标签模式</text>
+      <image class="mascot" src="/assets/bowl.png" mode="aspectFit"></image>
+    </view>
+
+    <view class="panel">
+      <view wx:for="{{tagGroups}}" wx:key="key" class="field">
+        <view class="label"><text class="number">0{{index + 1}}</text>{{item.title}}</view>
+        <view class="option-list">
+          <view
+            wx:for="{{item.options}}"
+            wx:for-item="option"
+            wx:key="*this"
+            class="option {{selectedTags[item.key][0] == option ? 'selected' : ''}}"
+            data-key="{{item.key}}"
+            data-value="{{option}}"
+            bindtap="onTagTap"
+          >
+            <text>{{option}}</text>
+            <view class="radio"></view>
+          </view>
+        </view>
+      </view>
+
+    </view>
+  </view>
+</scroll-view>
+<view class="bottom-bar"><button class="primary" bindtap="goResult">用 tag 测试推荐</button></view>

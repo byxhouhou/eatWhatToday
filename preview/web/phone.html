@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>今天吃啥？</title>
+<style>
+  * {box-sizing:border-box; letter-spacing:0}
+  body {margin:0; background:#fff8e8; font-family:system-ui,"Microsoft YaHei",sans-serif}
+  view,scroll-view,block {display:block}
+  scroll-view {overflow:auto;scrollbar-width:none;overscroll-behavior:contain}
+  scroll-view::-webkit-scrollbar {display:none}
+  button {font:inherit;border:none;cursor:pointer;color:inherit}
+  image,img {display:block;object-fit:contain}
+  [role=radio] {cursor:pointer}
+  [role=radio]:hover:not(.selected) {background:#fffaef}
+  [role=radio]:focus-visible {outline:2px solid #e29819;outline-offset:-3px}
+  button:hover {filter:brightness(1.04)}
+  button:active {transform:translateY(2px)}
+  @media(prefers-reduced-motion:reduce){* {animation:none!important}}
+</style>
+<style id="styles"></style>
+</head>
+<body>
+<main></main>
+<script src="./native.js"></script>
+<script src="./phone.js"></script>
+</body>
+</html>
