@@ -138,6 +138,25 @@ td:first-child {font-weight:600;color:#242627}
 .orange {background:#ffefdb;color:#c75b0a}
 .tags {display:flex;gap:5px;flex-wrap:wrap}
 .chip {background:#f1f3f6;color:#4f5763}
+.food-list .diet .chip {background:#e8f6ef;color:#267153}
+.food-list .flavor .chip {background:#fff3da;color:#88560b}
+.food-list .tags {gap:4px}
+.food-list .chip {font-size:12px;padding:3px 6px;max-width:100%}
+.food-list:not(.compact) :is(th,td):not(:first-child) {padding-inline:4px}
+.food-list:not(.compact) .food-name {gap:8px}
+.food-list:not(.compact) .dish {width:34px;height:34px}
+.food-list.compact thead {display:none}
+.food-list.compact tbody {display:block}
+.food-list.compact tr {
+  display:grid;grid-template-columns:minmax(0,1fr) auto 16px;
+  gap:6px 10px;align-items:center;padding:12px 15px;border-top:1px solid var(--line);
+}
+.food-list.compact td {height:auto;border:0;padding:0;min-width:0}
+.food-list.compact td:last-child {grid-area:1 / 3}
+.food-list.compact td:nth-child(n+3):not(:last-child) {
+  display:grid;grid-template-columns:64px minmax(0,1fr);grid-column:1/-1;align-items:baseline;
+}
+.tag-label {font-size:12px;color:#68717d}
 .aux {color:#848a93;font-size:13px}
 #empty {display:grid;gap:14px;place-items:center;align-content:center;min-height:245px;flex:1;color:#777e8b}
 #empty svg {width:32px;height:32px}
@@ -168,9 +187,10 @@ dialog::backdrop {background:#1e22295e}
 #algorithm h3,#algorithm h4 {margin:0;font-size:15px}
 #algorithm p {margin:6px 0 0;line-height:1.6;color:#5e646f;font-size:13px}
 .formula {background:#fff7de;padding:18px 22px}
-.formula h2 {font-size:16px;line-height:1.55}
-.profile,.multipliers,.score-head,.equation {display:flex;align-items:center;justify-content:space-between;gap:12px}
-.profile {padding:16px 22px;flex-wrap:wrap;font-weight:550}
+.formula h2 {display:block;font-size:16px;line-height:1.55}
+.formula h2 span {display:inline-block;margin-left:4px}
+.multipliers,.score-head,.equation {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.profile {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;padding:16px 22px;font-weight:550}
 #algorithm small {display:block;font-size:12px;color:#717783;font-weight:400}
 .profile small {margin-bottom:4px}
 .picks {border-top:1px solid var(--line)}
@@ -187,12 +207,19 @@ dialog::backdrop {background:#1e22295e}
 .pick strong,.rank {text-align:right}
 .pick strong {font-size:16px}
 .score-area {padding:14px 22px}
-.score-head .select {height:33px}
-.score-head select {max-width:210px}
-.factors {display:grid;grid-template-columns:repeat(6,1fr);padding:16px 0}
-.factors>div {padding:0 8px;text-align:center;border-left:1px solid var(--line)}
+.score-head {flex-wrap:wrap}
+.score-head .select {height:33px;max-width:100%}
+.score-head select {max-width:210px;text-overflow:ellipsis}
+.factors {margin:6px 0}
+.factors>div {
+  display:grid;grid-template-columns:68px minmax(0,1fr) 70px;
+  align-items:baseline;gap:12px;padding:10px 0;border-top:1px solid var(--line);
+}
 .factors>div:first-child {border:0}
-.factors strong {display:block;font-size:18px;padding:4px 0}
+.factors dt,.factors .points {font-weight:600}
+.factors dd {margin:0;color:#424955;font-size:13px;line-height:1.6}
+#algorithm .factors small {margin-top:3px;color:#85530c}
+.factors .points {text-align:right;font-size:15px;color:#222933}
 .equation {background:#f5f7fa;padding:11px 14px;border-radius:6px}
 .equation span,#algorithm summary span {color:#68717d;font-size:13px;font-weight:400}
 #algorithm details {border-top:1px solid var(--line);padding:0 22px}
@@ -204,7 +231,8 @@ dialog::backdrop {background:#1e22295e}
 .multipliers h4 {font-size:14px}
 @media(max-width:1150px) {
   .pick {grid-template-columns:55px 1fr 90px 56px}
-  .pick .why {display:none}
+  .pick .why {grid-area:2/2/3/-1;font-size:12px}
+  .profile {grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:720px) {
   .pick {grid-template-columns:40px 1fr 58px 44px;padding:8px 10px;gap:4px;font-size:13px}
@@ -213,10 +241,14 @@ dialog::backdrop {background:#1e22295e}
   .pick .dish {display:none}
   .formula,.profile,.score-area {padding:12px}
   .formula h2 {font-size:14px}
-  .profile {justify-content:flex-start}
-  .profile span {min-width:28%;font-size:13px}
-  .factors {grid-template-columns:repeat(3,1fr);row-gap:14px}
-  .factors>div:nth-child(4) {border-left:0}
+  .formula h2 span {margin-left:0}
+  .profile {grid-template-columns:repeat(2,minmax(0,1fr));font-size:13px}
+  .score-head {gap:8px}
+  .score-head .select {flex:1 1 150px}
+  .score-head select {width:100%;max-width:100%}
+  .factors>div {grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+  .factors dd:not(.points) {grid-column:1/-1}
+  .factors .points {grid-area:1/2}
   .equation {font-size:13px;flex-wrap:wrap;gap:4px}
   #algorithm details {padding-inline:12px}
   #algorithm summary span {font-size:12px}

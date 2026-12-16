@@ -110,11 +110,13 @@ function columns(width) {
     ...(width >= 530 ? [count] : [])
   ]
   return [
-    ["食物名称",width < 540 ? "37%" : width < 700 ? "27%" : "22%", r => foodName(r.name)],
-    ["口味", width < 540 ? "18%" : width < 700 ? "13%" : "10%", r => taste(r.taste)],
-    ["情绪标签","", r => chips(r.matchTags.emotion)],
-    ...(width >= 700 ? [["睡眠标签","22%", r => chips(r.matchTags.sleep)]] : []),
-    ...(width >= 540 ? [["场景标签",width < 700 ? "24%" : "19%", r => chips(r.matchTags.scene)]] : [])
+    ["食物名称","16%", r => foodName(r.name)],
+    ["口味","8.5%", r => taste(r.taste)],
+    ["情绪标签","14%", r => chips(r.matchTags.emotion)],
+    ...(width >= 700 ? [["睡眠标签","14%", r => chips(r.matchTags.sleep)]] : []),
+    ...(width >= 540 ? [["场景标签","12%", r => chips(r.matchTags.scene)]] : []),
+    ["减肥状态","12%", r => chips(r.matchTags.diet), "diet"],
+    ["展示标签","", r => chips(r.flavorTags), "flavor"]
   ]
 }
 
@@ -123,7 +125,11 @@ function render() {
   const width = $(".table-box").clientWidth
   const height = parseFloat(getComputedStyle($(".data")).minHeight)
   const available = height - $(".filters").offsetHeight - $("footer").offsetHeight - 44
-  pageSize = Math.max(5, Math.floor(available / (width < 700 ? 64 : 61)))
+  const compact = tab === "foods" && width < 800
+  $("table").classList.toggle("food-list", tab === "foods")
+  $("table").classList.toggle("compact", compact)
+  const rowHeight = tab === "foods" ? (compact ? 142 : 78) : (width < 700 ? 64 : 61)
+  pageSize = Math.max(compact ? 4 : 5, Math.floor(available / rowHeight))
   $("table").style.setProperty("--row", Math.max(58, Math.floor(available / pageSize)) + "px")
   const search = $("#search").value.trim().toLowerCase()
   listed = model[tab].filter(row => row.search.toLowerCase().includes(search) &&
@@ -136,7 +142,10 @@ function render() {
     '</th>').join("") + '<th style="width:' + (width < 540 ? 20 : 35) + 'px"></th></tr>'
   $("tbody").innerHTML = listed.slice(start,start + pageSize).map((r,i) =>
     '<tr tabindex="0" data-row="' + (start + i) + '">' +
-    cols.map(([,,cell]) => '<td>' + cell(r) + '</td>').join("") +
+    cols.map(([label,,cell,group], j) => {
+      const caption = compact && j >= 2 ? '<span class="tag-label">' + label + '</span>' : ""
+      return '<td class="' + (group || "") + '">' + caption + cell(r) + '</td>'
+    }).join("") +
     '<td>' + icon("chevron-right") + '</td></tr>').join("")
   $("#empty").hidden = listed.length > 0
   $("#total").textContent = "共 " + listed.length + " 条"
