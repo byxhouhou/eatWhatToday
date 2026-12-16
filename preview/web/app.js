@@ -28,7 +28,7 @@ const online = document.documentElement.dataset.host === "pages"
 const [viewName, shareQuery] = location.hash.slice(1).split("?")
 const initialTab = ["algorithm", "rules", "options"].includes(viewName) ? viewName : "foods"
 let catalog, revision = -1, tab = initialTab, page = 1, pageSize = 8, listed = []
-let filters = {}, toastTimer
+let filters = {}, toastTimer, workbookVersion, importing = false
 const model = {}
 const phone = () => screenFrame.contentWindow.preview
 
@@ -71,6 +71,8 @@ function changeTab(next, keep = false) {
     b.setAttribute("aria-pressed", b.dataset.tab === tab)
   })
   $(".data").hidden = tab === "algorithm"
+  $("#excel-tools").hidden = tab !== "foods"
+  $("#upload").disabled = false
   $("#algorithm").hidden = tab !== "algorithm"
   if (tab === "algorithm") return renderAlgorithm()
   $("#search").placeholder = { foods:"搜索食物名称、口味或标签", options:"搜索选项或标签", rules:"搜索标签或口味" }[tab]
@@ -213,7 +215,7 @@ window.selectionChanged = () => {
 
 let busy = false
 async function update(manual = false) {
-  if (busy) return
+  if (busy || importing) return
   busy = true
   if (manual) $("#sync").disabled = true
   try {
@@ -221,6 +223,7 @@ async function update(manual = false) {
       { method:manual ? "POST" : "GET", signal:AbortSignal.timeout(6000) })
     if (!response.ok) throw new Error()
     const state = await response.json()
+    workbookVersion = state.version
     if (state.content && revision !== state.revision) {
       loadData(state.content)
       if (revision !== -1 && !manual) toast("已同步 Excel，预览已更新")
@@ -290,6 +293,7 @@ $("#excel").onclick = async () => {
   } catch { toast("无法连接本地预览") }
 }
 $("#sync").onclick = () => update(true)
+setupExcel()
 $("#back").onclick = () => phone().back()
 $("#reset").onclick = () => { if (catalog) phone().reset(catalog) }
 $("#expand").onclick = zoom

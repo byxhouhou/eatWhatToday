@@ -16,7 +16,7 @@
 
 ## 本地运行
 
-使用 Node.js 18 或更高版本。仅预览工具有依赖，微信小程序无需安装依赖。首次手动运行时，在项目根目录执行 `npm.cmd ci --prefix preview`。
+使用 Node.js 24。仅预览工具有依赖，微信小程序无需安装依赖。首次手动运行时，在项目根目录执行 `npm.cmd ci --prefix preview`。
 
 - `node preview/server.js`：启动工作台，仅监听本机，默认端口 5268。关闭启动窗口或按 Ctrl+C 停止。
 - `node preview/sync.js`：只校验和更新一次。所有页面读取生成的 `utils/content.js`，不要手改该文件。

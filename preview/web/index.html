@@ -7,7 +7,11 @@
   <link rel="icon" href="./assets/bowl.png">
   <link rel="stylesheet" href="./styles.css">
   <script src="./lucide.js" defer></script>
+  <script src="./fflate.js" defer></script>
+  <script src="./read-excel-file.js" defer></script>
+  <script src="./workbook.js" defer></script>
   <script src="./algorithm.js" defer></script>
+  <script src="./excel.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -18,12 +22,12 @@
       <button id="excel" title="打开本地 Excel 工作簿"><i data-lucide="sheet"></i>打开 Excel</button>
       <button id="sync" class="accent" title="立即从 Excel 同步数据"><i data-lucide="refresh-cw"></i>同步数据</button>
       <a class="online" id="feedback" href="https://github.com/byxhouhou/eatWhatToday/issues" target="_blank" rel="noopener noreferrer" title="在 GitHub 反馈问题"><i data-lucide="message-square"></i>反馈</a>
-      <a class="online" id="download" href="./menu.xlsx" download="小程序内容.xlsx" title="下载此版本的 Excel"><i data-lucide="sheet"></i>下载 Excel</a>
       <button id="share" class="accent online" title="复制包含本次选项的分享链接" disabled><i data-lucide="share-2"></i>分享测试</button>
     </div>
   </div></header>
   <div class="wrap">
     <div id="error" role="alert" hidden></div>
+    <div id="draft" hidden><span></span><button id="restore"><i data-lucide="undo-2"></i>恢复线上版</button></div>
     <nav class="mobile"><button class="active" data-panel="preview">小程序预览</button><button data-panel="library">内容管理</button></nav>
     <main data-panel="preview">
       <section class="preview" aria-label="小程序预览">
@@ -59,6 +63,11 @@
           <div class="filters">
             <label class="search"><i data-lucide="search"></i><input type="search" id="search" aria-label="搜索"></label>
             <div id="selectors"></div>
+            <div id="excel-tools">
+              <input type="file" id="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+              <button id="upload" title="上传 Excel" disabled><i data-lucide="upload"></i>上传 Excel</button>
+              <a id="download" href="./menu.xlsx" download="小程序内容.xlsx" title="下载 Excel"><i data-lucide="download"></i>下载 Excel</a>
+            </div>
           </div>
           <div class="table-box">
             <table><thead></thead><tbody></tbody></table>
@@ -72,6 +81,14 @@
   <dialog id="detail">
     <div class="dialog-head"><h2 id="detail-title"></h2><button class="icon" aria-label="关闭" title="关闭" id="close"><i data-lucide="x"></i></button></div>
     <div id="body"></div>
+  </dialog>
+  <dialog id="import-dialog" aria-labelledby="import-title">
+    <div class="dialog-head"><h2 id="import-title">上传 Excel</h2><button class="icon" id="cancel-import" title="关闭" aria-label="关闭"><i data-lucide="x"></i></button></div>
+    <div id="import-info" aria-live="polite"></div>
+    <div class="import-actions">
+      <button id="choose-again">重新选择</button>
+      <button class="accent" id="confirm-import" hidden>确认导入</button>
+    </div>
   </dialog>
   <div id="toast" role="status" hidden></div>
 </body>

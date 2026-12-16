@@ -2,7 +2,8 @@ const http = require("node:http")
 const fs = require("node:fs")
 const path = require("node:path")
 const { spawn } = require("node:child_process")
-const { sync, workbook } = require("./sync")
+const { sync, workbook, versionOf, replaceWorkbook } = require("./sync")
+const { maxBytes } = require("./workbook")
 const nativeBundle = require("./native")
 
 const port = Number(process.env.PORT || 5268)
@@ -11,31 +12,41 @@ const state = { content: require("../utils/content"), revision: Date.now(), sync
 let stamp
 let pending = Promise.resolve()
 
-function refresh(force = false) {
-  pending = pending.then(async () => {
+function refresh(force = false, upload) {
+  const job = pending.then(async () => {
     try {
       const file = fs.statSync(workbook)
       const version = file.mtimeMs + ":" + file.size
       if (!force && version === stamp) return
-      const content = await sync()
+      const bytes = upload ? upload.bytes : fs.readFileSync(workbook)
+      if (!upload) state.version = versionOf(bytes)
+      const content = upload
+        ? await replaceWorkbook(bytes, upload.expected)
+        : await sync(bytes)
+      if (upload) state.version = versionOf(bytes)
       if (JSON.stringify(content) !== JSON.stringify(state.content)) {
         state.content = content
         state.revision++
       }
       state.synced = Date.now()
       state.error = ""
-      stamp = version
+      stamp = upload ? undefined : version
     } catch (error) {
+      if (upload) throw error
       stamp = undefined
       state.error = error.code === "ENOENT" ? "未找到小程序内容.xlsx，请确认文件位置" : error.message
     }
   })
-  return pending
+  pending = job.catch(() => {})
+  return job
 }
 
 const files = {
   "/": "web/index.html", "/styles.css": "web/styles.css", "/app.js": "web/app.js",
   "/algorithm.js": "web/algorithm.js",
+  "/excel.js": "web/excel.js", "/workbook.js": "workbook.js",
+  "/fflate.js": "node_modules/fflate/umd/index.js",
+  "/read-excel-file.js": "node_modules/read-excel-file/bundle/read-excel-file.min.js",
   "/phone.html": "web/phone.html", "/phone.js": "web/phone.js",
   "/menu.webp": "web/menu.webp", "/assets/bowl.png": "../assets/bowl.png",
   "/lucide.js": "node_modules/lucide/dist/umd/lucide.min.js"
@@ -48,7 +59,7 @@ const server = http.createServer(async (req, res) => {
       "Content-Type": type + (type.startsWith("image/") ? "" : "; charset=utf-8"),
       "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff",
-      "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'self'; object-src 'none'; base-uri 'none'"
+      "Content-Security-Policy": "default-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'self'; object-src 'none'; base-uri 'none'"
     })
     res.end(type === "application/json" ? JSON.stringify(data) : data)
   }
@@ -69,9 +80,32 @@ const server = http.createServer(async (req, res) => {
       await refresh(true)
       return send(state)
     }
+    if (req.method === "GET" && pathname === "/menu.xlsx") {
+      const bytes = fs.readFileSync(workbook)
+      res.setHeader("Content-Disposition", "attachment; filename=menu.xlsx; filename*=UTF-8''" + encodeURIComponent(path.basename(workbook)))
+      return send(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    }
+    if (req.method === "POST" && pathname === "/api/workbook") {
+      const expected = req.headers["x-menu-version"]
+      if (!expected) return send({ error: "请先刷新页面" }, "application/json", 409)
+      const chunks = []
+      let size = 0
+      for await (const chunk of req) {
+        size += chunk.length
+        if (size > maxBytes) return send({ error: "文件超过 3 MB" }, "application/json", 413)
+        chunks.push(chunk)
+      }
+      try {
+        await refresh(true, { bytes: Buffer.concat(chunks), expected })
+        return send(state)
+      } catch (error) {
+        const message = error.code ? "无法写入，请关闭正在编辑的 Excel 后重试" : error.message
+        return send({ error: message }, "application/json", 400)
+      }
+    }
     if (req.method === "GET" && pathname === "/api/state") {
-      const { revision, synced, error } = state
-      return send(searchParams.get("since") === String(revision) ? { revision, synced, error } : state)
+      const { revision, synced, error, version } = state
+      return send(searchParams.get("since") === String(revision) ? { revision, synced, error, version } : state)
     }
     if (req.method === "GET" && pathname === "/native.js") return send(nativeBundle(), types.js)
     if (req.method === "GET" && Object.hasOwn(files, pathname)) {

@@ -38,8 +38,8 @@ svg {width:17px;height:17px;flex-shrink:0;stroke-width:1.85}
 #status::before {content:"";width:7px;height:7px;border-radius:50%;background:#26b681;box-shadow:0 0 0 3px #e7f8f1}
 #status.bad::before {background:#d95135;box-shadow:0 0 0 3px #fff0e5}
 #excel svg,#download svg {color:#148459;stroke-width:2}
-.actions a {display:inline-flex;gap:8px;align-items:center;height:38px;border-radius:7px;padding:0 14px;border:1px solid #dbdee3;text-decoration:none;color:inherit;font-weight:550}
-.actions a:hover {background:#f4f5f6}
+.actions a,#download {display:inline-flex;gap:8px;align-items:center;height:38px;border-radius:7px;padding:0 14px;border:1px solid #dbdee3;text-decoration:none;color:inherit;font-weight:550;white-space:nowrap}
+.actions a:hover,#download:hover {background:#f4f5f6}
 [data-host=local] .online,[data-host=pages] #excel,[data-host=pages] #sync {display:none}
 .accent {background:var(--gold);border-color:var(--gold);color:#282218}
 .accent:not(:disabled):hover {background:#ffb923}
@@ -89,6 +89,22 @@ iframe {width:100%;flex:1;border:0;min-height:0}
   box-shadow:0 2px 5px #18273a04;overflow:hidden;
 }
 .filters {padding:18px 22px;gap:14px}
+#excel-tools {display:flex;gap:8px}
+#upload {background:#fff8e5;border-color:#efcc76;color:#734800}
+#upload:hover {background:#ffefc5}
+#draft {display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;background:#fff3cf;padding:10px 16px;border-radius:7px;margin-top:12px;overflow-wrap:anywhere}
+#import-info {padding:20px 22px;line-height:1.7;overflow-wrap:anywhere}
+#import-info p {margin:6px 0;color:#57606b}
+#import-info .warn {color:#aa3727}
+#import-info strong {display:block;margin-bottom:10px}
+#import-info details {max-height:24vh;overflow:auto}
+#import-info summary {cursor:pointer}
+.import-actions {display:flex;justify-content:flex-end;gap:10px;border-top:1px solid var(--line);padding:14px 22px}
+.filters .search {min-width:0;flex:1;max-width:360px}
+#selectors {margin-left:auto}
+@media(max-width:1180px) {
+  #excel-tools button,#excel-tools #download {font-size:0;gap:0;width:36px;padding:0;justify-content:center}
+}
 .search {gap:9px;width:min(340px,48%);color:#8f97a3;justify-content:flex-start;padding:0 12px}
 .search input {height:100%;min-width:0;flex:1;border:0;padding:0;background:none;color:#242528;outline:0}
 .search input::placeholder {color:#9098a4}
@@ -257,6 +273,11 @@ dialog::backdrop {background:#1e22295e}
   .filters {padding:12px;flex-wrap:wrap}
   .search {flex-basis:100%;height:35px}
   #selectors {width:100%}
+  .filters .search {max-width:none;flex:1 0 100%}
+  .filters:has(#excel-tools:not([hidden])) #selectors {width:calc(100% - 88px);margin:0;min-width:0}
+  #selectors .select {min-width:0}
+  #selectors select {padding-left:8px;padding-right:22px}
+  #selectors svg {right:5px}
   .select {flex:1;height:34px}
   .select select {width:100%;max-width:100%;font-size:13px}
   td,th {font-size:13px;padding-right:4px}

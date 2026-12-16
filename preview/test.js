@@ -1,10 +1,41 @@
 const { test } = require("node:test")
 const assert = require("node:assert/strict")
+const fs = require("node:fs")
+const os = require("node:os")
+const path = require("node:path")
 const readExcel = require("read-excel-file/node")
-const { parseSheets, workbook } = require("./sync")
+const { parseSheets, workbook, replaceWorkbook, versionOf } = require("./sync")
+const { normalizeFoodSheet } = require("./workbook")
 const { getGroups, getDefaults, mapSelectionsToTags } = require("../utils/tagDictionary")
 const { recommend, recommendByTags, explain } = require("../utils/recommendEngine")
 const content = require("../utils/content")
+
+test("单页旧菜单的列名及顺序可以转换成当前食物库", () => {
+  const headers = ["类别","名称","口味","情绪标签","睡眠标签","钱包标签","场景标签",
+    "减肥标签","风味标签","基础文案 1","基础文案 2","基础文案 3","鼓励文案"]
+  const row = ["食物","米饭","家常","开心","满电","省钱","加班","轻控制","热乎","先吃饭",null,null,"加油"]
+  assert.deepEqual(normalizeFoodSheet({ data: [["菜单"],headers,row] }), [["米饭","食物",...row.slice(2)]])
+  assert.throws(() => normalizeFoodSheet({ data: [headers.slice(0, 5), row] }), /钱包/)
+})
+
+test("导入时拦截损坏文件和过期版本，成功后原表可恢复", async t => {
+  const dir = fs.mkdtempDisposableSync(path.join(os.tmpdir(), "eat-today-"))
+  t.after(() => dir.remove())
+  const file = path.join(dir.path, "menu.xlsx")
+  const out = path.join(dir.path, "content.js")
+  const old = Buffer.from("previous")
+  const next = fs.readFileSync(workbook)
+  fs.writeFileSync(file, old)
+  await assert.rejects(replaceWorkbook(old, versionOf(old), file, out))
+  await assert.rejects(replaceWorkbook(next, "stale", file, out), /已被修改/)
+  assert.deepEqual(fs.readFileSync(file), old)
+  assert.equal(fs.existsSync(out), false)
+  assert.deepEqual(await replaceWorkbook(next, versionOf(old), file, out), content)
+  assert.deepEqual(fs.readFileSync(file), next)
+  assert.deepEqual(require(out), content)
+  const backups = path.join(dir.path, ".backups")
+  assert.deepEqual(fs.readFileSync(path.join(backups, fs.readdirSync(backups)[0])), old)
+})
 
 test("工作簿、正式选项和标签测试页保持一致", async () => {
   assert.deepEqual(parseSheets(await readExcel(workbook)), content)
